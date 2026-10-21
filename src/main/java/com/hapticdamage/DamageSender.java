@@ -7,10 +7,10 @@ import java.nio.charset.StandardCharsets;
 
 public class DamageSender {
 
-    private static final String PI_IP = "127.0.0.1"; //loopback
-    private static final int PORT = 5000;
+//    private static final String PI_IP = "127.0.0.1"; //loopback
+//    private static final int PORT = 5000;
 
-    public static void sendDamage(float amount) {
+    public static void sendDamage(float amount, String PI_IP, int PORT) {
         String message = "DAMAGE," + amount;
 
         try (DatagramSocket socket = new DatagramSocket()) {
