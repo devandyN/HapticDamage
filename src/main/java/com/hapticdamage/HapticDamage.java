@@ -8,6 +8,10 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
+import net.fabricmc.loader.api.FabricLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 import java.io.*;
 import java.util.Properties;
 
@@ -24,21 +28,22 @@ public class HapticDamage implements ModInitializer {
     public void onInitialize() {
         LOGGER.info("HapticDamage Loaded");
 
-        try (InputStream input = new FileInputStream("../src/config/config.properties")) {
+        Path configPath = FabricLoader.getInstance()
+                .getConfigDir()
+                .resolve("hapticdamage.properties");
 
+        try (InputStream input = Files.newInputStream(configPath)) {
             Properties prop = new Properties();
-
-            // load a properties file
             prop.load(input);
 
-            // get the property value and print it out
-            System.out.println("Address:" + prop.getProperty("PI_ADDRESS"));
-            System.out.println("Port:" + prop.getProperty("PI_PORT"));
             ipAddress = prop.getProperty("PI_ADDRESS");
             port = Integer.parseInt(prop.getProperty("PI_PORT"));
 
-        } catch (IOException ex) {
-            ex.printStackTrace();
+            LOGGER.info("Pi IP: {}", ipAddress);
+            LOGGER.info("Pi Port: {}", port);
+
+        } catch (IOException | NumberFormatException ex) {
+            LOGGER.error("Failed to load configuration", ex);
         }
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register(
@@ -52,8 +57,28 @@ public class HapticDamage implements ModInitializer {
                         );
 
                         if (damageTaken > 0) {
-                            DamageSender.sendDamage(damageTaken,ipAddress,port);
-                            System.out.println("IP:" + ipAddress + ", PORT:" + port);
+
+                            String damageType = source.getTypeRegistryEntry()
+                                    .getIdAsString();
+
+                            // Finds matching haptic feedback
+                            MinecraftDamageValues.HapticEffect effect
+                            = MinecraftDamageValues.getEffect(damageType);
+
+                            if (effect != null) {
+                                LOGGER.info(
+                                        "Damage: {}, Type: {}, Intensity: {}, Duration: {}ms",
+                                        damageTaken,
+                                        damageType,
+                                        effect.intensityLevel(),
+                                        effect.durationMs()
+                                );
+                            } else {
+                                LOGGER.warn("Unmapped damage type: {}", damageType);
+                            }
+
+                            // UDP
+                            DamageSender.sendDamage(damageTaken, ipAddress, port);
                         }
                     }
                 }
