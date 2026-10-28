@@ -30,7 +30,17 @@ bin/
 
 # fabric
 
-run/
+# TEMPORARY: Ignore Minecraft runtime files
+run/*
+
+# TEMPORARY: Allow the config folder
+!run/config/
+
+# TEMPORARY: Ignore everything inside config
+run/config/*
+
+# TEMPORARY: Except our Raspberry Pi configuration
+!run/config/hapticdamage.properties
 
 # java
 
