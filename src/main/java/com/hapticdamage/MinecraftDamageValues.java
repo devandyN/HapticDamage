@@ -68,7 +68,7 @@ public final class MinecraftDamageValues {
 
     static {
         Map<String, HapticEffect> events = new LinkedHashMap<>();
-
+        add(events, "wind_charge", IntensityLevel.LOW, DurationLevel.LOW);
         add(events, "cactus", IntensityLevel.LOW, DurationLevel.LOW);
         add(events, "sweet_berry_bush", IntensityLevel.LOW, DurationLevel.LOW);
         add(events, "hot_floor", IntensityLevel.LOW, DurationLevel.LOW);
