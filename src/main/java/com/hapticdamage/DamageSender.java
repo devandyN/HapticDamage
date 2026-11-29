@@ -7,13 +7,21 @@ import java.nio.charset.StandardCharsets;
 
 public class DamageSender {
 
-//    private static final String PI_IP = "127.0.0.1"; //loopback
-//    private static final int PORT = 5000;
+    public static void sendDamage(
+            float amount,
+            String damageType,
+            MinecraftDamageValues.HapticEffect effect,
+            String PI_IP,
+            int PORT) {
 
-    public static void sendDamage(float amount, String PI_IP, int PORT) {
-        String message = "DAMAGE," + amount;
+        String message = "DAMAGE,"
+                + amount + ","
+                + damageType + ","
+                + (effect != null ? effect.intensityLevel() : 0) + ","
+                + (effect != null ? effect.durationMs() : 0);
 
         try (DatagramSocket socket = new DatagramSocket()) {
+
             byte[] data = message.getBytes(StandardCharsets.UTF_8);
 
             InetAddress address = InetAddress.getByName(PI_IP);

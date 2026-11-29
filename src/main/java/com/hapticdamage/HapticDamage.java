@@ -1,19 +1,19 @@
 package com.hapticdamage;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory; // read on
+import java.io.IOException;
+import java.io.InputStream; // read on
+import java.nio.file.Files; // read on
+import java.nio.file.Path;
+import java.util.Properties;
 
-import net.fabricmc.api.ModInitializer; // read on
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
-
-import net.fabricmc.loader.api.FabricLoader;
-import java.nio.file.Files;
-import java.nio.file.Path;
-
-import java.io.*;
-import java.util.Properties;
 
 public class HapticDamage implements ModInitializer {
 
@@ -78,7 +78,13 @@ public class HapticDamage implements ModInitializer {
                             }
 
                             // UDP
-                            DamageSender.sendDamage(damageTaken, ipAddress, port);
+                            DamageSender.sendDamage(
+                                    damageTaken,
+                                    damageType,
+                                    effect,
+                                    ipAddress,
+                                    port
+                            );
                         }
                     }
                 }
